@@ -3,12 +3,18 @@
 Every update to the course repo, newest first. If you're mid-course, `git pull` then `uv sync` picks everything up.
 
 ## 2026-11-26: Final polish, matching the videos
-- **Dashboard (week 6):** a redesigned Streamlit UI (new theme, logo and page layouts on every page) and a cleaner report-card design; the dashboard screenshots in `assets/week6/` are refreshed to match
+- **Dashboard (week 6):** the logo files the redesigned dashboard needs (`gradewise/ui/assets/`), plus final UI tweaks and refreshed screenshots in `assets/week6/`
 - **Human review:** `REVIEW_THRESHOLD` in `.env` sets how confident GradeWise must be before a mark skips review (default 0.7); a clearer error when a review is sent for the wrong student
 - **Notebooks:** wording and accuracy fixes across weeks 1–6 (package names, US spelling) so every notebook matches its lecture video
+- **Slide decks (`slides/source/`):** weeks 2–6 updated to match the final videos (diagrams and slide text); re-export the PDFs or grab them from the Udemy resources
 - **Diagrams:** re-rendered in the course colours (`scripts/render_diagrams.py`)
 - **Docs:** `week4/project/README.md` (cost panel uses `gradewise/pricing.py`), `week6/project/DEPLOY.md`
 - **Tests:** 240 free, offline tests (`uv run python -m pytest -q`); live API tests stay opt-in
+
+## 2026-11-21: A redesigned dashboard
+- **GradeWise dashboard (`gradewise/ui/`):** a new look: a logo above the navigation, Material icons instead of emojis, editorial page titles, a workspace status panel, KPI cards with icons, the pipeline as a stepper, and restyled forms, buttons, tables, alerts and the event log. Same pages, same buttons, same API
+- **Report cards:** cleaner cards, line icons and a centred score ring; still one self-contained HTML file
+- **Screenshots:** `assets/week6/` refreshed by the new `scripts/capture_dashboard.py` (headless Chrome, demo mode)
 
 ## 2026-11-11: The full course, weeks 1–6
 - **Week 1 · Foundations:** Days 1–5 notebooks, `week1_EXERCISE` (multiple-choice questions in the schema), solutions, and `week1/project/extract_exam.py` (exam pack → `ExamPaper` JSON). The CS201 exam pack lives in `data/exams/cs_midterm/` (built by `scripts/build_exam_pack.py`), with the hand-checked `expected_exam.json`
