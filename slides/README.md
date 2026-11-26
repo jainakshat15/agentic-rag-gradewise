@@ -12,7 +12,7 @@ The PowerPoint decks behind every video: **one deck per week**, built from one d
 | `source/week_5.pptx` | Week 5: The grading agent, report cards & evaluation (13 videos, 245 slides) |
 | `source/week_6.pptx` | Week 6: Ship it: app, Docker, deployment & the course wrap-up (14 videos, 267 slides) |
 | `source/images/` | The concept diagrams the decks use (tokens, temperature, RAG pipeline, embeddings, chunking, HNSW, BM25, RRF, MMR, MRR/nDCG, architecture states `arch_w1..6`…) |
-| `pdf/week_N.pdf` | The slides as PDF (1920×1080, searchable text). 40–50 MB each, so they're **not in git**: download them from the Udemy lecture resources or the GitHub Release, or export them yourself (below) |
+| `pdf/week_N.pdf` | The slides as PDF (1920×1080, searchable text). 40–50 MB each, so they're **not in git**: download them from the Udemy resources of each week's first lecture (the "Kickoff" lecture; Week 1: lecture 1), or export them yourself (below) |
 
 Weeks 3 to 6 follow the same template.
 
