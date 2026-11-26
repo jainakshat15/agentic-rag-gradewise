@@ -1,6 +1,9 @@
 # 🎓 Agentic RAG with LangChain & LangGraph
 ### 6 weeks to build **GradeWise**: an AI agent that reads handwritten exams, grades them with evidence and writes report cards
 
+[![CI](https://github.com/jainakshat15/agentic-rag-gradewise/actions/workflows/ci.yml/badge.svg)](https://github.com/jainakshat15/agentic-rag-gradewise/actions/workflows/ci.yml) ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white) ![LangChain 1.x](https://img.shields.io/badge/LangChain-1.x-1C3C3C) ![LangGraph](https://img.shields.io/badge/LangGraph-1.x-1C3C3C) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+
 ![GradeWise: from handwritten answer sheet to report card](assets/hero.png)
 
 _Looking at this in Cursor or VS Code? Right-click `README.md` in the Explorer on the left and choose **"Open Preview"** to see the formatted version._
@@ -138,7 +141,6 @@ What changed and when is in [CHANGELOG.md](CHANGELOG.md).
 
 - Questions? Post in the Udemy Q&A for the lecture you're on: I read them all.
 - Built something cool on top of GradeWise? Share it in [community_contributions/](community_contributions/README.md) (see [CONTRIBUTING.md](CONTRIBUTING.md)).
-- Let's connect on LinkedIn: _link coming soon_
 
 ---
 

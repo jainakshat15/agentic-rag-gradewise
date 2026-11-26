@@ -169,7 +169,8 @@ body {{ margin: 0; background: #F3F3F7; color: var(--ink); -webkit-font-smoothin
          flex-wrap: wrap; box-shadow: 0 24px 60px -20px rgba(11,12,20,.45); border: 1px solid rgba(255,255,255,.06); }}
 .hero .who {{ flex: 1 1 340px; }}
 .brand {{ font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: #BDB4FF; font-weight: 600; }}
-.hero h1 {{ margin: 8px 0 4px; font: 400 42px/1.05 "Instrument Serif", "Iowan Old Style", Georgia, serif; letter-spacing: -.01em; }}
+.hero h1 {{ margin: 8px 0 4px; font: 400 42px/1.05 "Instrument Serif", "Iowan Old Style", Georgia, serif;
+           letter-spacing: -.01em; }}
 .hero .sub {{ color: #9A9FBA; font-size: 14px; }}
 .ring {{ width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center;
         background: conic-gradient(var(--cyan) 0, var(--violet) calc(var(--p) * 1%), rgba(255,255,255,.12) 0); }}
