@@ -73,7 +73,7 @@ def _dotenv_value(name: str) -> str | None:
 class InvalidNameError(GradeWiseError):
     title = "That name can't be used"
     cause = "Names become folder names, so they may only contain letters, digits, '-' and '_'."
-    fix = 'Pick something like "cs_midterm" or "cs201".'
+    fix = 'Pick something like "cs_midterm", "cs201" or "student_01".'
     help_ref = "week6/project/README.md"
 
 

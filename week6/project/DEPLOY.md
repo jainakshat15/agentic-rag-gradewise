@@ -1,6 +1,6 @@
 # 🚀 Deploying GradeWise
 
-> You've got GradeWise running on your laptop. Now let's put it on the internet, so Emma can use it from the staff room and you can drop a link in your portfolio. This guide covers three hosts, from "free and five minutes" to "production-shaped", plus LangGraph Platform as a different route altogether.
+> You've got GradeWise running on your laptop. Now let's put it on the internet, so Emma can use it from the staff room and you can drop a link in your portfolio. This guide covers three hosts, from "five minutes" to "production-shaped", plus LangGraph Platform as a different route altogether.
 
 Before you start, check locally that the image builds and runs:
 
@@ -21,11 +21,11 @@ Everything GradeWise writes goes to `/app/output` (SQLite databases, LangGraph c
 
 ---
 
-## Option 1 · Hugging Face Spaces (free, the quickest public demo)
+## Option 1 · Hugging Face Spaces (the quickest public demo)
 
 Spaces run one container on one port, which suits demo mode perfectly: run the API and the dashboard in the same container.
 
-1. Create a Space at https://huggingface.co/new-space → **SDK: Docker** → blank template.
+1. Create a Space at https://huggingface.co/new-space → **SDK: Docker** → blank template (Docker Spaces need a PRO account).
 2. Clone it, copy in `pyproject.toml`, `uv.lock`, `README.md`, `gradewise/`, `data/` and `docker/`.
 3. Add a `Dockerfile` at the Space's root that reuses ours and starts both processes (the UI on port 7860, the port Spaces expose):
 
@@ -40,7 +40,7 @@ Spaces run one container on one port, which suits demo mode perfectly: run the A
 5. Push. The build log appears in the Space; when it says *Running*, your dashboard is live.
 6. Want real models? **Settings → Variables and secrets → New secret** `OPENROUTER_API_KEY`, and set `GRADEWISE_DEMO=false`. ⚠️ A public Space with your key is public spending: make the Space private, or keep demo mode.
 
-**Cost:** free CPU tier (2 vCPU, 16 GB RAM). The free tier sleeps after inactivity and its disk is wiped on restart; persistent storage is a paid add-on. Fine for a portfolio demo, not for Emma's real marks.
+**Cost:** a PRO account ($9/month) to create a Docker Space; the CPU Basic hardware (2 vCPU, 16 GB RAM) is free. It sleeps after inactivity and its disk is wiped on restart (attach a Storage Bucket to keep data). Fine for a portfolio demo, not for Emma's real marks.
 
 ---
 
@@ -58,7 +58,7 @@ Spaces run one container on one port, which suits demo mode perfectly: run the A
    - Health check path: `/_stcore/health`.
 4. Open the UI's URL. 🎉
 
-**Cost:** the free tier sleeps after 15 minutes and has no disk, so it only suits demo mode. A "Starter" instance for the API plus a 1 GB disk is roughly $7–8/month; the UI can share the same plan size. Check render.com/pricing: prices change.
+**Cost:** the free tier sleeps after 15 minutes and has no disk, so it only suits demo mode. The API on the $7/month instance (512 MB) plus a 1 GB disk ($0.25/GB) is about $7.25/month; the UI runs on the free instance (it sleeps after 15 idle minutes) or on a second $7 one. If 512 MB is tight for the API, the next size is 2 GB at $25/month. Check render.com/pricing: prices change.
 
 > 🚀 Make it repeatable: describe both services in a `render.yaml` Blueprint and commit it. Then "deploy" is a git push.
 
@@ -105,7 +105,7 @@ Spaces run one container on one port, which suits demo mode perfectly: run the A
    ```
 5. `fly open` opens the dashboard; `fly logs` shows both processes.
 
-**Cost:** pay-as-you-go. Two small shared-CPU machines (1 GB RAM for the API, since Chroma and the PDF libraries like memory) plus a 1 GB volume land around $5–10/month, less if machines auto-stop when idle. See fly.io/docs/about/pricing.
+**Cost:** pay-as-you-go. Two small shared-CPU machines (1 GB RAM for the API, since Chroma and the PDF libraries like memory) plus a 1 GB volume land around $10/month running all the time, less if machines auto-stop when idle (a stopped machine bills only its disk). There's no free tier: new accounts get a small trial credit. See fly.io/docs/about/pricing.
 
 ---
 
@@ -156,7 +156,7 @@ Instead of hosting the graphs inside your own FastAPI app, you can hand them to 
 
 and the platform gives you, ready-made, most of what we built by hand this week: threads and **persistent checkpoints** (Postgres), background **runs** with a task queue, **interrupts and resume** over an API, **streaming** (including our custom `emit()` events), cron jobs, and LangGraph Studio for debugging. Run it locally with `langgraph dev`, then deploy from GitHub in LangSmith.
 
-**Trade-offs.** You get production plumbing for free and scale without writing a queue. You give up some control (the API shape is LangGraph's, not yours), add a vendor, and pay per node executed or per deployment beyond the free developer tier. A good pattern: keep the Streamlit dashboard (or a React app) and point it at the platform's API with the `langgraph-sdk` client instead of `gradewise/api`. One small change first: the platform supplies its own checkpointer, so it wants a graph compiled *without* one, while `build_orchestrator()` always attaches SQLite. A zero-argument factory that compiles the same `StateGraph` with no checkpointer is all it takes (✋ a nice exercise).
+**Trade-offs.** You get production plumbing for free and scale without writing a queue. You give up some control (the API shape is LangGraph's, not yours), add a vendor, and pay for the Plus plan ($39/seat/month, which includes one small server) and usage beyond it. A good pattern: keep the Streamlit dashboard (or a React app) and point it at the platform's API with the `langgraph-sdk` client instead of `gradewise/api`. One small change first: the platform supplies its own checkpointer, so it wants a graph compiled *without* one, while `build_orchestrator()` always attaches SQLite. A zero-argument factory that compiles the same `StateGraph` with no checkpointer is all it takes (✋ a nice exercise).
 
 ---
 

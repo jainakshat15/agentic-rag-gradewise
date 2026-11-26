@@ -26,9 +26,9 @@ from gradewise.errors import DataNotFoundError
 
 # 💡 DPI vs TOKEN COST: the trade-off you tune all week.
 #    An A4 page is 8.27 × 11.69 inches, so the pixel size is simply inches × DPI:
-#        100 DPI →  827 × 1169 px   cheap, but thin pen strokes start to break up
-#        200 DPI → 1654 × 2339 px   the sweet spot for handwriting
-#        300 DPI → 2481 × 3508 px   great for tiny writing, but ~2.25× the pixels of 200
+#        100 DPI →  827 × 1170 px   cheap, but thin pen strokes start to break up
+#        200 DPI → 1653 × 2339 px   the sweet spot for handwriting
+#        300 DPI → 2480 × 3509 px   great for tiny writing, but ~2.25× the pixels of 200
 #    Vision models bill by pixels, not by pages. OpenAI cuts a "high detail" image into
 #    512 px tiles (≈170 tokens each + 85 base) after shrinking it to fit 2048 px and then
 #    768 px on the short side; Anthropic charges roughly (width × height) / 750 tokens and
@@ -134,7 +134,7 @@ def preprocess(
 def to_data_url(img: Image.Image, fmt: str = "JPEG", quality: int = 85) -> str:
     """Encode an image as a `data:image/...;base64,...` URL for a LangChain image content block.
 
-    💡 JPEG at quality 85 is ~5-10× smaller than PNG for a scanned page and looks the same to
+    💡 JPEG at quality 85 is ~3× smaller than PNG for a scanned page and looks the same to
        the model. Use PNG if you see compression smudges around thin strokes.
     """
     fmt = fmt.upper()
@@ -165,7 +165,7 @@ def image_block(img: Image.Image, fmt: str = "JPEG", quality: int = 85) -> dict[
 
 
 def estimate_image_tokens(img: Image.Image) -> int:
-    """A rough token estimate for one image, using OpenAI's "high detail" tile rule.
+    """A rough token estimate for one image, using OpenAI's tile rule for gpt-4o-class models.
 
     ⚠️ Only an estimate for cost logging. Other providers count differently.
     """

@@ -51,8 +51,8 @@ def _vision_price():
     return chat_price(get_settings().transcription_model)
 
 
-# 💰 Prices in USD per million tokens for YOUR vision model, ONLY for the cost estimate we print
-#    (from gradewise/pricing.py, read when this module is imported):
+# 💰 Prices in USD per million tokens for YOUR vision model, kept for reference only: the cost line
+#    transcribe_sheet() prints comes straight from gradewise/pricing.py, so edit prices THERE:
 #      cheap  → gpt-6-luna: $0.10 in / $0.50 out      free → $0 / $0 (openrouter/free)
 #    Nothing is billed from these numbers.
 ROUGH_PRICE_PER_M_INPUT = _vision_price().input
@@ -164,7 +164,9 @@ def build_transcription_graph(
     graph.add_edge("transcribe_page", "map")  # 💡 waits for ALL branches before mapping
     graph.add_edge("map", "verify_low_confidence")
     graph.add_edge("verify_low_confidence", END)
-    return graph.compile()
+    # 💡 checkpointer=False: when the orchestrator runs this graph inside one of its nodes, don't
+    #    checkpoint each page (page images can't be saved). The orchestrator saves the finished sheet instead.
+    return graph.compile(checkpointer=False)
 
 
 def log_cost(usage: list[dict[str, Any]], pages: int, seconds: float, model: str | None = None) -> dict[str, Any]:

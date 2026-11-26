@@ -21,7 +21,7 @@ from gradewise.ui import client, styles
 from gradewise.ui.common import demo, friendly_errors
 
 styles.hero(
-    "Exams",
+    "*Exams*",
     "Turn three PDFs into a structured exam: every question, its marks, and the criteria that earn them.",
     kicker="Weeks 1 & 3 · Exam understanding",
 )
@@ -31,20 +31,24 @@ def show_questions(summary: dict) -> None:
     rows = []
     for q in summary["questions"]:
         ok = q["criteria_total"] == q["max_marks"]
-        check = styles.pill("✓ adds up", "green") if ok else styles.pill(f"criteria = {q['criteria_total']:g}", "red")
+        check = (
+            styles.pill("adds up", "green", dot=True)
+            if ok
+            else styles.pill(f"criteria = {q['criteria_total']:g}", "red", dot=True)
+        )
         rows.append(
             (
                 f"<b>{q['id']}</b>",
                 styles.pill(str(q["type"]).replace("_", " "), "cyan"),
                 f"{q['max_marks']:g}",
-                f"{q['criteria']} {check}",
+                f'<span style="white-space:nowrap">{q["criteria"]} {check}</span>',
                 escape(q["text"]),
             )
         )
     styles.table(["ID", "Type", "Marks", "Criteria", "Question"], rows, raw=True)
 
 
-tab_new, tab_stored = st.tabs(["➕ Add an exam", "🗂️ Stored exams"])
+tab_new, tab_stored = st.tabs([":material/add: Add an exam", ":material/folder_open: Stored exams"])
 
 with tab_new:
     with st.form("exam"):
@@ -56,8 +60,11 @@ with tab_new:
         me = c3.file_uploader("Methodology", type=["pdf"])
         ma = st.file_uploader("Model answers (optional)", type=["md", "pdf", "txt"])
         if demo():
-            st.caption("🧪 Demo mode: a fake 'extractor' always returns the sample midterm. The approval step is real.")
-        go = st.form_submit_button("🔎 Extract the exam", type="primary")
+            st.caption(
+                ":material/science: Demo mode: a fake 'extractor' always returns the sample midterm. "
+                "The approval step is real."
+            )
+        go = st.form_submit_button("Extract the exam", type="primary", icon=":material/auto_awesome:")
 
     if go:
         files = []
@@ -78,29 +85,30 @@ with tab_new:
         status = review["status"]
         colour = {"awaiting_approval": "amber", "stored": "green", "rejected": "red"}[status]
         st.html(
-            f"<h4>{escape(summary.get('title', review['exam_id']))} "
-            f"{styles.pill(status.replace('_', ' '), colour)}</h4>"
+            f'<div class="gw-section"><span class="msr">assignment</span>'
+            f"<h3>{escape(summary.get('title', review['exam_id']))}</h3>"
+            f'<span class="cap">{styles.pill(status.replace("_", " "), colour, dot=True)}</span></div>'
         )
         styles.stat_cards(
             [
-                ("Exam ID", review["exam_id"]),
-                ("Questions", summary.get("question_count", "–")),
-                ("Total marks", f"{summary.get('total_marks', 0):g}"),
-                ("Criteria", summary.get("criteria_count", "–")),
+                ("Exam ID", review["exam_id"], "", "tag"),
+                ("Questions", summary.get("question_count", "–"), "", "quiz"),
+                ("Total marks", f"{summary.get('total_marks', 0):g}", "", "functions"),
+                ("Criteria", summary.get("criteria_count", "–"), "", "checklist"),
             ]
         )
         for problem in review.get("problems") or []:
-            st.warning(problem, icon="⚠️")
+            st.warning(problem, icon=":material/warning:")
         if summary.get("questions"):
             show_questions(summary)
         if status == "awaiting_approval":
-            st.markdown("#### 🧑‍🏫 Your decision")
-            st.caption("Nothing is stored until you approve. 💡 This button resumes a paused LangGraph interrupt.")
+            styles.section("Your decision", "gavel")
+            st.caption("Nothing is stored until you approve. This button resumes a paused LangGraph interrupt.")
             a, r, _ = st.columns([1, 1, 3])
             decision = None
-            if a.button("✅ Approve and store", type="primary"):
+            if a.button("Approve and store", type="primary", icon=":material/check:"):
                 decision = True
-            if r.button("✋ Reject"):
+            if r.button("Reject", icon=":material/close:"):
                 decision = False
             if decision is not None:
                 with friendly_errors():
@@ -109,8 +117,8 @@ with tab_new:
                     )
                 st.rerun()
         elif status == "stored":
-            st.success("Approved and stored. You can grade against it now.", icon="✅")
-            st.page_link("pages/grade.py", label="Grade a batch →", icon="✍️")
+            st.success("Approved and stored. You can grade against it now.", icon=":material/check_circle:")
+            st.page_link("pages/grade.py", label="Grade a batch", icon=":material/arrow_forward:")
 
 with tab_stored:
     with friendly_errors():

@@ -26,7 +26,7 @@ render ─▶ transcribe_page ×N (Send fan-out, in parallel) ─▶ map ─▶ 
 | 🔁 verify_low_confidence | `gradewise/transcription/confidence.py` | Pages behind low-confidence answers are read a second time at 300 DPI. If the two readings disagree (CER > 15%), the answer is flagged for Emma to check |
 
 ### What you will see
-- A cost panel: pages, vision calls, tokens and a **rough** cost estimate (priced with the `ROUGH_PRICE_PER_M_*` constants in `gradewise/transcription/graph.py`).
+- A cost panel: pages, vision calls, tokens and a **rough** cost estimate (priced with the list prices in `gradewise/pricing.py`).
 - A table: question · pages · confidence (red = needs review, below 0.75) · the first 60 characters.
 - If `transcripts.json` sits next to the PDF (it does for the synthetic sheets), an extra **CER** column: the character error rate against what the student really wrote.
 - The full `AnswerSheet` saved to `output/transcriptions/<student>.json`, ready for week 5's grader.

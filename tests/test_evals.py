@@ -52,7 +52,7 @@ def test_qwk_perfect_and_chance_and_reversed():
 def test_qwk_matches_a_hand_computation():
     # Human [0,1,2], grader [0,2,2]. Weights w_ij = (i-j)²/(k-1)² with k=3 → off-by-one = 0.25.
     # Observed: one (1→2) disagreement → Σ w·O = 0.25. Expected (outer product of marginals / n):
-    #   human marginals [1,1,1], grader [1,0,2] → E_ij = h_i·g_j/3; Σ w·E = (0.25·(0+... )) computed below.
+    #   human marginals [1,1,1], grader [1,0,2] → E_ij = h_i·g_j/3, weighted the same way below (κ = 0.8).
     import numpy as np
 
     h_m, g_m = np.array([1, 1, 1]), np.array([1, 0, 2])

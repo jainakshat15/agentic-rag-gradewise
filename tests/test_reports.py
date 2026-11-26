@@ -80,7 +80,7 @@ def test_render_html_shows_the_key_fields(exam):
     for text in ("student_04", f"{report.total:g}", report.grade_band, "7(a)", "Q7a.c1", CITATION, "Needs review"):
         assert text in page
     assert "Strong &lt;b&gt;DNS&lt;/b&gt; answer" in page  # ⚠️ student/model text is escaped
-    assert "#7C5CFF" in page and "#22D3EE" in page and "#0B1020" in page  # the course palette
+    assert "#7C6BF5" in page and "#22D3EE" in page and "#0B0C14" in page  # the course palette
 
 
 def test_html_escapes_hostile_student_text(exam):

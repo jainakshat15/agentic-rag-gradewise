@@ -34,15 +34,15 @@ from gradewise.schemas.grading import GradeResult
 from gradewise.schemas.report import ReportCard
 
 # 🎨 The course palette (COURSE_PLAN §8), so the report card looks like the rest of GradeWise.
-NAVY = "#0B1020"
+NAVY = "#0B0C14"
 SURFACE = "#141B34"
-VIOLET = "#7C5CFF"
+VIOLET = "#7C6BF5"
 CYAN = "#22D3EE"
 GREEN = "#34D399"
 AMBER = "#FBBF24"
 RED = "#F87171"
-INK = "#1B2140"
-MUTED = "#6B7393"
+INK = "#161827"
+MUTED = "#6E7290"
 
 
 # ── ✍️ Strengths and improvements ─────────────────────────────────────────────
@@ -160,41 +160,45 @@ HTML_CSS = f"""
 :root {{ --navy:{NAVY}; --surface:{SURFACE}; --violet:{VIOLET}; --cyan:{CYAN}; --green:{GREEN};
          --amber:{AMBER}; --red:{RED}; --ink:{INK}; --muted:{MUTED}; }}
 * {{ box-sizing: border-box; }}
-body {{ margin: 0; background: #EEF0F8; color: var(--ink);
+body {{ margin: 0; background: #F3F3F7; color: var(--ink); -webkit-font-smoothing: antialiased;
        font: 15px/1.55 Inter, "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; }}
 .wrap {{ max-width: 980px; margin: 32px auto; padding: 0 16px; }}
-.hero {{ background: radial-gradient(1200px 300px at 85% -40%, rgba(124,92,255,.55), transparent 60%),
-         radial-gradient(800px 260px at 0% 120%, rgba(34,211,238,.28), transparent 60%), var(--navy);
-         color: #E6E9F5; border-radius: 20px; padding: 28px 32px; display: flex; gap: 28px; align-items: center;
-         flex-wrap: wrap; box-shadow: 0 20px 50px rgba(11,16,32,.25); }}
+.hero {{ background: radial-gradient(900px 320px at 90% -60%, rgba(139,124,255,.55), transparent 60%),
+         radial-gradient(700px 260px at -10% 130%, rgba(34,211,238,.22), transparent 60%), var(--navy);
+         color: #ECEEF6; border-radius: 22px; padding: 30px 34px; display: flex; gap: 30px; align-items: center;
+         flex-wrap: wrap; box-shadow: 0 24px 60px -20px rgba(11,12,20,.45); border: 1px solid rgba(255,255,255,.06); }}
 .hero .who {{ flex: 1 1 340px; }}
-.brand {{ font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); font-weight: 700; }}
-.hero h1 {{ margin: 6px 0 4px; font-size: 28px; line-height: 1.2; }}
-.hero .sub {{ color: #9AA3C7; font-size: 14px; }}
+.brand {{ font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: #BDB4FF; font-weight: 600; }}
+.hero h1 {{ margin: 8px 0 4px; font: 400 42px/1.05 "Instrument Serif", "Iowan Old Style", Georgia, serif; letter-spacing: -.01em; }}
+.hero .sub {{ color: #9A9FBA; font-size: 14px; }}
 .ring {{ width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center;
         background: conic-gradient(var(--cyan) 0, var(--violet) calc(var(--p) * 1%), rgba(255,255,255,.12) 0); }}
-.ring > div {{ width: 104px; height: 104px; border-radius: 50%; background: var(--navy); display: grid;
-              place-items: center; text-align: center; }}
-.ring b {{ font-size: 26px; display: block; line-height: 1; }}
-.ring span {{ font-size: 12px; color: #9AA3C7; }}
+.ring > div {{ width: 104px; height: 104px; border-radius: 50%; background: var(--navy); display: flex;
+              flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-align: center; }}
+.ring b {{ font-size: 28px; font-weight: 600; display: block; line-height: 1; letter-spacing: -.02em;
+          font-variant-numeric: tabular-nums; }}
+.ring span {{ font-size: 12px; line-height: 1; color: #9A9FBA; }}
 .band {{ font-size: 44px; font-weight: 800; line-height: 1;
         background: linear-gradient(135deg, var(--violet), var(--cyan));
         -webkit-background-clip: text; background-clip: text; color: transparent; }}
 .band-box {{ text-align: center; min-width: 90px; }}
-.band-box small {{ display: block; color: #9AA3C7; font-size: 12px; }}
+.band-box small {{ display: block; color: #9A9FBA; font-size: 12px; }}
 .flag {{ margin-top: 12px; display: inline-block; background: rgba(251,191,36,.15); color: var(--amber);
         border: 1px solid rgba(251,191,36,.5); border-radius: 999px; padding: 4px 12px; font-size: 13px; }}
 .grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }}
 @media (max-width: 720px) {{ .grid {{ grid-template-columns: 1fr; }} .hero {{ padding: 22px; }} }}
-.card {{ background: #fff; border-radius: 16px; padding: 18px 22px; box-shadow: 0 6px 20px rgba(27,33,64,.06); }}
-.card h2 {{ margin: 0 0 8px; font-size: 16px; }}
+.card {{ background: #fff; border-radius: 18px; padding: 20px 24px; border: 1px solid #E7E8F0;
+        box-shadow: 0 1px 2px rgba(22,24,39,.04), 0 10px 30px -18px rgba(22,24,39,.18); }}
+.card h2 {{ margin: 0 0 10px; font-size: 15.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; }}
 .card ul {{ margin: 0; padding-left: 20px; }}
 .card li {{ margin: 4px 0; }}
-.good h2 {{ color: #0F9F6E; }} .todo h2 {{ color: var(--violet); }}
+.good h2 {{ color: #0E9F6E; }} .todo h2 {{ color: var(--violet); }}
+.card li::marker {{ color: #B9BCCF; }}
 table {{ width: 100%; border-collapse: collapse; }}
 th {{ text-align: left; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
-     padding: 10px 8px; border-bottom: 2px solid #E3E6F2; }}
-td {{ padding: 12px 8px; border-bottom: 1px solid #EEF0F7; vertical-align: top; }}
+     padding: 10px 8px; border-bottom: 1px solid #E3E4EE; font-weight: 600; }}
+td {{ padding: 14px 8px; border-bottom: 1px solid #EFEFF5; vertical-align: top; }}
+tr:last-child td {{ border-bottom: 0; }}
 td.q {{ font-weight: 700; white-space: nowrap; }}
 .bar {{ height: 8px; background: #EEF0F7; border-radius: 99px; overflow: hidden; min-width: 90px; margin-top: 6px; }}
 .bar i {{ display: block; height: 100%; background: linear-gradient(90deg, var(--violet), var(--cyan)); }}
@@ -203,7 +207,7 @@ td.q {{ font-weight: 700; white-space: nowrap; }}
 details {{ margin-top: 6px; }}
 summary {{ cursor: pointer; color: var(--violet); font-size: 13px; font-weight: 600; }}
 .crit {{ margin: 8px 0 0; padding: 0; list-style: none; }}
-.crit li {{ padding: 8px 10px; border-left: 3px solid var(--violet); background: #F7F7FE; border-radius: 0 8px 8px 0;
+.crit li {{ padding: 9px 12px; border-left: 2px solid var(--violet); background: #F7F7FC; border-radius: 0 10px 10px 0;
            margin-bottom: 6px; font-size: 13.5px; }}
 .crit .m {{ font-weight: 700; color: var(--violet); margin-right: 6px; }}
 .crit .d {{ color: var(--muted); display: block; font-size: 12.5px; }}
@@ -229,7 +233,7 @@ def _question_rows(report: ReportCard, exam: ExamPaper | None) -> str:
             cq = next((x for x in q.criteria if x.id == c.criterion_id), None) if q else None
             cap = f"/{cq.marks:g}" if cq else ""
             desc = f'<span class="d">{escape(cq.description)}</span>' if cq else ""
-            cites = "".join(f'<span class="cite">📖 {escape(e)}</span>' for e in c.evidence)
+            cites = "".join(f'<span class="cite">{escape(e)}</span>' for e in c.evidence)
             criteria.append(
                 f'<li><span class="m">{escape(c.criterion_id)} · {c.awarded:g}{cap}</span>{escape(c.justification)}'
                 f"{desc}{cites}</li>"
@@ -247,6 +251,15 @@ def _question_rows(report: ReportCard, exam: ExamPaper | None) -> str:
             f'<td><span class="chip" style="color:{colour}">{label}</span></td></tr>'
         )
     return "\n".join(rows)
+
+
+# 💡 Two tiny line icons (inline SVG keeps the page self-contained: no icon font to download).
+_SVG = (
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+    'stroke-linecap="round" stroke-linejoin="round">{}</svg>'
+)
+ICON_CHECK = _SVG.format('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.7"/>')
+ICON_TREND = _SVG.format('<path d="M4 17l6-6 4 4 6-7"/><path d="M15 8h5v5"/>')
 
 
 def render_html(report: ReportCard, exam: ExamPaper | None = None) -> str:
@@ -275,8 +288,8 @@ def render_html(report: ReportCard, exam: ExamPaper | None = None) -> str:
   <div class="band-box"><div class="band">{escape(report.grade_band)}</div><small>{report.percentage:g}%</small></div>
 </section>
 <div class="grid">
-  <div class="card good"><h2>✅ Strengths</h2><ul>{strengths}</ul></div>
-  <div class="card todo"><h2>🎯 To improve</h2><ul>{improvements}</ul></div>
+  <div class="card good"><h2>{ICON_CHECK}Strengths</h2><ul>{strengths}</ul></div>
+  <div class="card todo"><h2>{ICON_TREND}To improve</h2><ul>{improvements}</ul></div>
 </div>
 <div class="card"><h2>Question by question</h2>
 <table><thead><tr><th>Q</th><th>Feedback</th><th>Marks</th><th>Status</th></tr></thead>

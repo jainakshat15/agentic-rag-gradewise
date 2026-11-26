@@ -27,22 +27,24 @@ import streamlit as st
 from gradewise.ui import client, styles
 from gradewise.ui.client import ApiError
 
+# 💡 Material Symbols names (https://fonts.google.com/icons), drawn by styles.icon().
 ICONS = {
-    "queued": "🗂️",
-    "load_exam": "📝",
-    "transcribe": "✍️",
-    "review_transcription": "🔎",
-    "grade": "🧮",
-    "grade_question": "·",
-    "aggregate": "📊",
-    "human_review": "🧑‍🏫",
-    "write_report": "📄",
-    "store": "💾",
-    "paused": "⏸️",
-    "resumed": "▶️",
-    "done": "✅",
-    "failed": "❌",
+    "queued": "inbox",
+    "load_exam": "assignment",
+    "transcribe": "draw",
+    "review_transcription": "find_in_page",
+    "grade": "calculate",
+    "grade_question": "chevron_right",
+    "aggregate": "functions",
+    "human_review": "person_search",
+    "write_report": "description",
+    "store": "database",
+    "paused": "pause_circle",
+    "resumed": "play_circle",
+    "done": "check_circle",
+    "failed": "error",
 }
+TONE = {"done": "ok", "paused": "warn", "human_review": "warn", "failed": "bad"}
 
 
 def demo() -> bool:
@@ -59,7 +61,7 @@ def show_error(err: ApiError) -> None:
         lines.append(f"- **Fix:** {p['fix']}")
     if p.get("help"):
         lines.append(f"- **Help:** `{p['help']}`")
-    st.error("\n".join(lines), icon="❌")
+    st.error("\n".join(lines), icon=":material/error:")
 
 
 @contextmanager
@@ -78,7 +80,7 @@ def exam_picker(label: str = "Exam", key: str = "exam_id") -> str | None:
     with friendly_errors():
         exams = client.get("/exams", demo=demo())
     if not exams:
-        st.info("No exams yet. Add one on the 📝 Exams page.", icon="📝")
+        st.info("No exams yet. Add one on the **Exams** page.", icon=":material/assignment:")
         return None
     ids = [e["exam_id"] for e in exams]
     names = {
@@ -106,10 +108,10 @@ def live_progress(batch_id: str) -> str:
     progress = {p["student_id"]: p for p in status["progress"]}
     left, right = st.columns([5, 6], gap="large")
     with left:
-        st.markdown("##### 👩‍🎓 Students")
+        styles.html(f'<div class="gw-label">{styles.icon("group")}Students</div>')
         bars = {sid: st.empty() for sid in progress}
     with right:
-        st.markdown("##### 📡 Event log")
+        styles.html(f'<div class="gw-label">{styles.icon("stream")}Event log</div>')
         log_box = st.empty()
     # 💡 Remember what's already shown, so following the batch again (after a review) only adds new lines.
     lines: list[str] = st.session_state.setdefault(f"log-{batch_id}", [])
@@ -133,8 +135,9 @@ def live_progress(batch_id: str) -> str:
         stamp = datetime.fromisoformat(event["time"]).astimezone().strftime("%H:%M:%S")
         who = f' <span class="who">{escape(event["student_id"])}</span>' if event.get("student_id") else ""
         lines.append(
-            f'<span class="t">{stamp}</span> {ICONS.get(stage, "▸")} <span class="stage">{escape(stage)}</span>'
-            f"{who} {escape(event.get('message', ''))}"
+            f'<span class="{TONE.get(stage, "")}"><span class="t">{stamp}</span>'
+            f"{styles.icon(ICONS.get(stage, 'chevron_right'))}"
+            f'<span class="stage">{escape(stage)}</span>{who} {escape(event.get("message", ""))}</span>'
         )
         if stage == "done":
             for p in progress.values():
@@ -146,4 +149,4 @@ def live_progress(batch_id: str) -> str:
 
 def status_pill(status: str) -> str:
     colour = {"done": "green", "paused": "amber", "running": "cyan", "queued": "muted", "failed": "red"}
-    return styles.pill(status, colour.get(status, "muted"))
+    return styles.pill(status, colour.get(status, "muted"), dot=True)

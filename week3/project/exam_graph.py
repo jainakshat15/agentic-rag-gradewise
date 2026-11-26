@@ -105,7 +105,7 @@ def admin_review(state: ExamState) -> dict:
     # ⚠️ When we resume, this node runs again FROM THE TOP and interrupt() returns the answer.
     #    So never do anything with side effects (like saving) before the interrupt() line.
     decision = interrupt({"paper": state.get("paper"), "problems": state.get("problems", [])})
-    # ✋ TODO (week3_EXERCISE): let Emma send back {"edits": {...}} and apply them here.
+    # ✋ TODO (week3_EXERCISE): let Emma send back {"question_edits": {...}} and apply them here.
     return {"approved": bool(decision.get("approved")) and bool(state.get("paper"))}
 
 

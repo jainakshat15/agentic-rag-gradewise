@@ -9,20 +9,20 @@
 
 [theme]
 base = "dark"
-primaryColor = "#7C5CFF"            # violet: buttons, toggles, focus rings
-backgroundColor = "#0B1020"         # deep navy
-secondaryBackgroundColor = "#141B34" # surface: sidebar, inputs, cards
-textColor = "#E6E9F5"
+primaryColor = "#8B7CFF"            # violet: buttons, toggles, focus rings
+backgroundColor = "#08090E"         # near-black ink
+secondaryBackgroundColor = "#12141D" # surface: inputs, cards
+textColor = "#ECEEF6"
 linkColor = "#22D3EE"               # cyan accent
-borderColor = "#262F55"
+borderColor = "#22253A"
 baseRadius = "0.75rem"
 showWidgetBorder = true
-codeBackgroundColor = "#0F1530"
-chartCategoricalColors = ["#7C5CFF", "#22D3EE", "#34D399", "#FBBF24", "#F87171"]
+codeBackgroundColor = "#0E1018"
+chartCategoricalColors = ["#8B7CFF", "#22D3EE", "#34D399", "#FBBF24", "#F87171"]
 
 [theme.sidebar]
-backgroundColor = "#0E1428"
-secondaryBackgroundColor = "#141B34"
+backgroundColor = "#0B0C13"
+secondaryBackgroundColor = "#12141D"
 
 [client]
 toolbarMode = "minimal"   # 💡 hides the developer menu; your users only see the app

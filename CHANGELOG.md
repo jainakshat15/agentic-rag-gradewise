@@ -2,6 +2,14 @@
 
 Every update to the course repo, newest first. If you're mid-course, `git pull` then `uv sync` picks everything up.
 
+## 2026-11-26: Final polish, matching the videos
+- **Dashboard (week 6):** a redesigned Streamlit UI (new theme, logo and page layouts on every page) and a cleaner report-card design; the dashboard screenshots in `assets/week6/` are refreshed to match
+- **Human review:** `REVIEW_THRESHOLD` in `.env` sets how confident GradeWise must be before a mark skips review (default 0.7); a clearer error when a review is sent for the wrong student
+- **Notebooks:** wording and accuracy fixes across weeks 1–6 (package names, US spelling) so every notebook matches its lecture video
+- **Diagrams:** re-rendered in the course colours (`scripts/render_diagrams.py`)
+- **Docs:** `week4/project/README.md` (cost panel uses `gradewise/pricing.py`), `week6/project/DEPLOY.md`
+- **Tests:** 240 free, offline tests (`uv run python -m pytest -q`); live API tests stay opt-in
+
 ## 2026-11-11: The full course, weeks 1–6
 - **Week 1 · Foundations:** Days 1–5 notebooks, `week1_EXERCISE` (multiple-choice questions in the schema), solutions, and `week1/project/extract_exam.py` (exam pack → `ExamPaper` JSON). The CS201 exam pack lives in `data/exams/cs_midterm/` (built by `scripts/build_exam_pack.py`), with the hand-checked `expected_exam.json`
 - **Week 2 · RAG:** Days 1–5, `week2_EXERCISE` (beat the baseline nDCG), solutions; `implementation/` (simple) and `pro_implementation/` (pro) ingest + answer scripts; `evaluation/` with 60 test questions and `eval.py` (MRR, nDCG, Source@k); `gradewise/ingestion/` and `gradewise/rag/`; the `ingest` CLI command

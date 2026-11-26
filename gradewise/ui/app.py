@@ -19,6 +19,7 @@
 
 from __future__ import annotations
 
+from html import escape
 from pathlib import Path
 
 import streamlit as st
@@ -27,9 +28,13 @@ from gradewise.ui import client, styles
 from gradewise.ui.client import ApiError
 
 PAGES = Path(__file__).parent / "pages"
+ASSETS = Path(__file__).parent / "assets"
 
-st.set_page_config(page_title="GradeWise", page_icon="🎓", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(
+    page_title="GradeWise", page_icon=str(ASSETS / "mark.svg"), layout="wide", initial_sidebar_state="expanded"
+)
 styles.inject()
+st.logo(str(ASSETS / "logo.svg"), size="large", icon_image=str(ASSETS / "mark.svg"))
 
 # ── 🔌 Is the API there? ─────────────────────────────────────────────────────────
 try:
@@ -40,13 +45,17 @@ except ApiError as err:
 st.session_state["health"] = health  # 💡 pages read MODEL_MODE / DATA_SIZE from here
 
 
-def mode_chip(h: dict) -> str:
-    """'cheap · gpt-6-luna' / 'free · openrouter/free' / 'custom · <chat model>' (from GET /health)."""
+def model_label(h: dict) -> tuple[str, str]:
+    """('Cheap', 'gpt-6-luna') / ('Free', 'openrouter/free') / ('Custom', '<chat model>'), from GET /health."""
     mode = h.get("model_mode", "cheap")
     chat = str(h.get("chat_model", "")).split(":", 1)[-1]
     short = chat.rsplit("/", 1)[-1]  # 'openai/gpt-6-luna' → 'gpt-6-luna'
-    label = {"cheap": f"cheap · {short}", "free": "free · openrouter/free"}.get(mode, f"custom · {chat}")
-    return styles.pill(label, {"cheap": "violet", "free": "cyan"}.get(mode, "muted"))
+    return {"cheap": ("Cheap", short), "free": ("Free", "openrouter/free")}.get(mode, ("Custom", chat))
+
+
+def status_row(key: str, value: str, dot: str = "") -> str:
+    lead = f'<span class="gw-dot {dot}"></span>' if dot else ""
+    return f'<div class="row"><span class="k">{escape(key)}</span><span class="v">{lead}{escape(value)}</span></div>'
 
 
 # 💡 Demo mode starts as the server's default (GRADEWISE_DEMO) or, with no API key, ON.
@@ -61,10 +70,9 @@ def _sync_demo() -> None:
 
 
 with st.sidebar:
-    st.html('<div class="gw-brand">🎓 Grade<span>Wise</span></div>')
-    st.caption("Agentic RAG grading for Emma's CS201 class at the Northbridge Institute.")
+    st.html('<div class="gw-side-label">Workspace</div>')
     st.toggle(
-        "🧪 Demo mode",
+        "Demo mode",
         value=st.session_state["demo_mode"],
         key="demo_toggle",
         on_change=_sync_demo,
@@ -72,40 +80,48 @@ with st.sidebar:
         "Demo data lives in output/demo/, apart from real grading.",
     )
     if health:
-        mode = styles.pill("demo", "amber") if st.session_state["demo_mode"] else styles.pill("live models", "green")
-        chips = mode_chip(health)
-        if health.get("data_size") == "small":
-            chips += styles.pill("small data", "amber")
-        st.html(f"{styles.pill('API online', 'green')}{mode}<br>{chips}")
+        mode, model = model_label(health)
+        demo_on = st.session_state["demo_mode"]
+        rows = [
+            status_row("API", "Online", "green"),
+            status_row("Models", "Offline demo" if demo_on else "Live", "amber" if demo_on else "violet"),
+            status_row("Model", f"{model} · {mode.lower()}"),
+            status_row("Data", "Small sample" if health.get("data_size") == "small" else "Full set"),
+        ]
+        running = health["jobs"].get("running", 0)
+        paused = health["jobs"].get("paused", 0)
+        if running or paused:
+            busy = f"{paused} in review" if paused else f"{running} running"
+            rows.append(status_row("Batches", busy, "amber" if paused else "cyan"))
+        st.html(f'<div class="gw-status">{"".join(rows)}</div>')
         if health.get("data_size") == "small" and health.get("data_banner"):
             st.caption(health["data_banner"] + " · switch with DATA_SIZE=full in .env")
         if health.get("model_mode") == "free" and health.get("data_size") != "small":
-            st.caption("⚠️ Free models allow about 50 requests a day: set DATA_SIZE=small in .env.")
-        if not st.session_state["demo_mode"]:
+            st.caption(":material/warning: Free models allow about 50 requests a day: set DATA_SIZE=small in .env.")
+        if not demo_on:
             st.caption(f"Grading with `{health['grading_model']}` · vision `{health['vision_model']}`")
             if not health["provider_key"]:
                 needed = " / ".join(health.get("required_keys") or []) or "an API key"
                 st.warning(
                     f"MODEL_MODE={health.get('model_mode', 'cheap')} needs {needed} in .env: add it, "
                     "or turn demo mode on.",
-                    icon="🔑",
+                    icon=":material/key:",
                 )
-        running = health["jobs"].get("running", 0)
-        paused = health["jobs"].get("paused", 0)
-        if running or paused:
-            st.caption(f"⏳ {running} batch(es) running · ⏸️ {paused} waiting for review")
     else:
-        st.html(styles.pill("API offline", "red"))
+        st.html(f'<div class="gw-status">{status_row("API", "Offline", "red")}</div>')
         st.caption(f"`{client.API_URL}`")
+    st.html(
+        '<div class="gw-side-foot">Agentic RAG grading for Emma&#39;s CS201 class at the Northbridge Institute.</div>'
+    )
 
 pages = [
-    st.Page(PAGES / "home.py", title="Home", icon="🏠", default=True),
-    st.Page(PAGES / "knowledge_base.py", title="Knowledge base", icon="📚"),
-    st.Page(PAGES / "exams.py", title="Exams", icon="📝"),
-    st.Page(PAGES / "grade.py", title="Grade a batch", icon="✍️"),
-    st.Page(PAGES / "review.py", title="Review queue", icon="🔍"),
-    st.Page(PAGES / "reports.py", title="Reports", icon="📊"),
-    st.Page(PAGES / "chat.py", title="Chat with results", icon="💬"),
+    st.Page(PAGES / "home.py", title="Home", icon=":material/space_dashboard:", default=True),
+    st.Page(PAGES / "knowledge_base.py", title="Knowledge base", icon=":material/library_books:"),
+    st.Page(PAGES / "exams.py", title="Exams", icon=":material/assignment:"),
+    st.Page(PAGES / "grade.py", title="Grade a batch", icon=":material/edit_note:"),
+    st.Page(PAGES / "review.py", title="Review queue", icon=":material/rate_review:"),
+    st.Page(PAGES / "reports.py", title="Reports", icon=":material/monitoring:"),
+    st.Page(PAGES / "chat.py", title="Chat with results", icon=":material/forum:"),
 ]
 page = st.navigation(pages)
 

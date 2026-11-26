@@ -47,10 +47,25 @@ DIAGRAMS = ROOT / "assets" / "diagrams"
 BLOCK = re.compile(r"```mermaid\s*\n(.*?)```", re.S)
 SKIP_PARTS = {".venv", "output", ".ipynb_checkpoints", "node_modules"}
 
+# ⚠️ LangGraph's draw_mermaid() ends with its own light class colours (`classDef default fill:#f2f0ff`),
+#    which override the dark theme and leave the light node text unreadable. We swap them for the course
+#    palette at render time only: the file name still comes from the ORIGINAL code, so show_graph() finds it.
+CLASS_DEFS = {
+    "default": "classDef default fill:#141B34,stroke:#7C5CFF,color:#E6E9F5,line-height:1.2",
+    "first": "classDef first fill-opacity:0",
+    "last": "classDef last fill:#1B2550,stroke:#7C5CFF,color:#E6E9F5",
+}
+CLASS_DEF = re.compile(r"^(\s*)classDef\s+(default|first|last)\b.*$", re.M)
 
-def render(code: str, target: Path) -> bool:
+
+def restyle(code: str) -> str:
+    """Replace LangGraph's light class definitions with the course's dark palette."""
+    return CLASS_DEF.sub(lambda m: m.group(1) + CLASS_DEFS[m.group(2)], code)
+
+
+def render(code: str, target: Path, *, force: bool = False) -> bool:
     """Render one diagram to PNG with mermaid-cli. Returns True on success."""
-    if target.exists():
+    if target.exists() and not force:
         return True
     cli = os.environ.get("MERMAID_CLI")
     puppeteer = os.environ.get("MERMAID_PUPPETEER")
@@ -60,7 +75,7 @@ def render(code: str, target: Path) -> bool:
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         src, cfg = Path(tmp) / "d.mmd", Path(tmp) / "config.json"
-        src.write_text(code.strip() + "\n", encoding="utf-8")
+        src.write_text(restyle(code).strip() + "\n", encoding="utf-8")
         cfg.write_text(json.dumps(THEME_CONFIG), encoding="utf-8")
         cmd = ["node", cli, "-i", str(src), "-o", str(target), "-c", str(cfg), "-b", "#0B1020", "-s", "2", "-q"]
         if puppeteer:
@@ -130,7 +145,7 @@ def graphs_mode(folder: Path) -> None:
     done = 0
     for mmd in sorted(folder.glob("*.mmd")):
         code = mmd.read_text(encoding="utf-8")
-        if render(code, DIAGRAMS / "graphs" / f"{diagram_id(code)}.png"):
+        if render(code, DIAGRAMS / "graphs" / f"{diagram_id(code)}.png", force=True):
             done += 1
     success("Graph pictures rendered", {"Graphs": done})
 

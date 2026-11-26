@@ -7,7 +7,8 @@
 │    Splits each page on its Markdown headings first (## / ###), so a  │
 │    chunk never mixes two topics, then cuts long sections with a      │
 │    RecursiveCharacterTextSplitter. Every chunk keeps its section     │
-│    path ("Unit 1: Operating Systems > 1.6 Deadlocks") in metadata.   │
+│    path in metadata, e.g.                                            │
+│    "CS201 Unit 1: Operating Systems > 1.6 Deadlocks".                │
 │                                                                      │
 │  Use it                                                              │
 │    from gradewise.ingestion.chunking import chunk_documents          │

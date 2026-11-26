@@ -20,7 +20,7 @@ from gradewise.ui import client, styles
 from gradewise.ui.common import demo, exam_picker, friendly_errors
 
 styles.hero(
-    "Reports",
+    "Class *reports*",
     "How the class did, which questions hurt, and every student's report card with reasons and evidence.",
     kicker="Week 5 · Report cards",
 )
@@ -32,22 +32,22 @@ with friendly_errors():
     overview = client.get(f"/reports/{exam_id}", demo=demo())
 
 if not overview["count"]:
-    st.info("No report cards for this exam yet. Grade a batch first.", icon="✍️")
-    st.page_link("pages/grade.py", label="Grade a batch →", icon="✍️")
+    st.info("No report cards for this exam yet. Grade a batch first.", icon=":material/edit_note:")
+    st.page_link("pages/grade.py", label="Grade a batch", icon=":material/arrow_forward:")
     st.stop()
 
 styles.stat_cards(
     [
-        ("Students", overview["count"]),
-        ("Class mean", f"{overview['mean_percent']:g}%"),
-        ("Median", f"{overview['median_percent']:g}%"),
-        ("Still flagged", overview["flagged"], "answers awaiting review"),
+        ("Students", overview["count"], "graded", "group"),
+        ("Class mean", f"{overview['mean_percent']:g}%", "across all questions", "insights"),
+        ("Median", f"{overview['median_percent']:g}%", "middle of the class", "align_vertical_center"),
+        ("Still flagged", overview["flagged"], "answers awaiting review", "flag"),
     ]
 )
 
 left, right = st.columns(2, gap="large")
 with left:
-    st.markdown("##### 📈 Mark distribution")
+    styles.section("Mark distribution", "bar_chart")
     buckets = ["0–39", "40–54", "55–69", "70–84", "85–100"]
     edges = [40, 55, 70, 85, 101]
     counts = [0] * len(buckets)
@@ -56,14 +56,14 @@ with left:
     styles.bar_chart(buckets, counts, colours=[styles.RED, styles.AMBER, styles.VIOLET, styles.CYAN, styles.GREEN])
     st.caption("Grade bands: F < 40 ≤ D < 55 ≤ C < 70 ≤ B < 85 ≤ A")
 with right:
-    st.markdown("##### 🧗 Hardest questions (mean %)")
+    styles.section("Hardest questions", "trending_down", "mean %")
     hardest = overview["questions"][:6]
     styles.bar_chart(
         [q["question_id"] for q in hardest], [q["mean_percent"] for q in hardest], max_value=100, suffix="%"
     )
-    st.caption("💡 These numbers come from code (exact), never from a model's arithmetic.")
+    st.caption(":material/verified: These numbers come from code (exact), never from a model's arithmetic.")
 
-st.markdown("##### 👩‍🎓 Students")
+styles.section("Students", "group")
 styles.table(
     ["Student", "Total", "%", "Band", "Review"],
     [
@@ -72,15 +72,16 @@ styles.table(
             f"{s['total']:g}/{s['max_total']:g}",
             f"{s['percentage']:g}",
             styles.pill(s["grade_band"], styles.band_colour(s["grade_band"])),
-            styles.pill("flagged", "amber") if s["needs_review"] else styles.pill("approved", "green"),
+            styles.pill("flagged", "amber", dot=True)
+            if s["needs_review"]
+            else styles.pill("approved", "green", dot=True),
         )
         for s in overview["students"]
     ],
     raw=True,
 )
 
-st.divider()
-st.markdown("#### 📄 Report card")
+styles.section("Report card", "description", "exactly what the student sees")
 ids = [s["student_id"] for s in overview["students"]]
 student = st.selectbox("Student", ids)
 
@@ -94,7 +95,12 @@ with friendly_errors():
     html = fetch(exam_id, student, "html", demo()).decode("utf-8")
     pdf = fetch(exam_id, student, "pdf", demo())
 st.download_button(
-    "⬇️ Download PDF", data=pdf, file_name=f"{exam_id}_{student}.pdf", mime="application/pdf", type="primary"
+    "Download PDF",
+    data=pdf,
+    icon=":material/download:",
+    file_name=f"{exam_id}_{student}.pdf",
+    mime="application/pdf",
+    type="primary",
 )
 # 💡 An iframe keeps the card's own CSS from leaking into the dashboard. A data: URL gives it an opaque origin,
 #    so nothing inside (the card holds model-written feedback) can ever script the dashboard around it.

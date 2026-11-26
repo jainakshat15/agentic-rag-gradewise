@@ -21,13 +21,13 @@ from gradewise.ui.common import demo, exam_picker
 
 EXAMPLES = [
     "Which question did the class struggle with most?",
-    "Why did student_02 lose marks?",
+    "Why did student_05 lose marks?",
     "Who had trouble with subnetting?",
     "Which answers still need my review?",
 ]
 
 styles.hero(
-    "Chat with results",
+    "Chat with *results*",
     "Numbers come from code, words come from the model. Ask about the class, a question, or one student.",
     kicker="Week 5 · Report Q&A agent",
 )
@@ -44,18 +44,20 @@ pressed = [
 clicked = pressed[0] if pressed else None
 
 for message in history:
-    with st.chat_message(message["role"], avatar="🧑‍🏫" if message["role"] == "user" else "🎓"):
+    with st.chat_message(
+        message["role"], avatar=":material/person:" if message["role"] == "user" else ":material/school:"
+    ):
         st.markdown(message["content"])
 
 question = st.chat_input("Ask about this exam's results…") or clicked
 if question:
     history.append({"role": "user", "content": question})
-    with st.chat_message("user", avatar="🧑‍🏫"):
+    with st.chat_message("user", avatar=":material/person:"):
         st.markdown(question)
-    with st.chat_message("assistant", avatar="🎓"), st.spinner("Thinking (and calling tools)…"):
+    with st.chat_message("assistant", avatar=":material/school:"), st.spinner("Thinking (and calling tools)…"):
         try:
             answer = client.post("/ask", json_body={"question": question, "exam_id": exam_id, "demo": demo()})["answer"]
         except ApiError as err:
-            answer = f"❌ **{err.title}**: {err.payload.get('what', '')}\n\n💡 {err.payload.get('fix', '')}"
+            answer = f"**{err.title}**: {err.payload.get('what', '')}\n\n**Fix:** {err.payload.get('fix', '')}"
         st.markdown(answer)
     history.append({"role": "assistant", "content": answer})

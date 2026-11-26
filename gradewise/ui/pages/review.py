@@ -22,8 +22,8 @@ from gradewise.ui import client, styles
 from gradewise.ui.common import demo, friendly_errors, live_progress
 
 styles.hero(
-    "Review queue",
-    "Principle 7: an uncertain mark is a question for a teacher, not a decision for a model.",
+    "Review *queue*",
+    "An uncertain mark is a question for a teacher, not a decision for a model.",
     kicker="Human in the loop",
 )
 
@@ -32,19 +32,19 @@ with friendly_errors():
 
 resumed = st.session_state.pop("resumed", None)
 if resumed:
-    st.markdown(f"#### ▶️ Resuming `{resumed}`…")
+    styles.section(f"Resuming {resumed}…", "play_circle")
     with friendly_errors():
         final = live_progress(resumed)
     if final == "done":
-        st.success("✅ Batch complete: report cards written and stored.", icon="🎉")
-        st.page_link("pages/reports.py", label="See the reports →", icon="📊")
+        st.success("Batch complete: report cards written and stored.", icon=":material/celebration:")
+        st.page_link("pages/reports.py", label="See the reports", icon=":material/arrow_forward:")
     elif final == "paused":
-        st.info("The next student is waiting below.", icon="⏸️")
+        st.info("The next student is waiting below.", icon=":material/pause_circle:")
     with friendly_errors():
         queue = [b for b in client.get("/batches", status="paused") if b["demo"] == demo()]
 
 if not queue:
-    st.success("Nothing is waiting for you. 🎉 Every graded answer has been approved.", icon="✅")
+    st.success("Nothing is waiting for you. Every graded answer has been approved.", icon=":material/task_alt:")
     st.stop()
 
 labels = {
@@ -58,10 +58,15 @@ is_marks = pending["type"] == "human_review"
 
 styles.stat_cards(
     [
-        ("Student", pending["student_id"]),
-        ("Waiting for", "mark review" if is_marks else "transcription check"),
-        ("Flagged items", len(pending["items"])),
-        ("Current total", f"{pending['total']:g}/{pending['max_total']:g}" if is_marks else "not graded yet"),
+        ("Student", pending["student_id"], "", "person"),
+        ("Waiting for", "mark review" if is_marks else "transcription check", "", "hourglass_top"),
+        ("Flagged items", len(pending["items"]), "", "flag"),
+        (
+            "Current total",
+            f"{pending['total']:g}/{pending['max_total']:g}" if is_marks else "not graded yet",
+            "",
+            "functions",
+        ),
     ]
 )
 
@@ -72,39 +77,44 @@ with st.form(f"review-{batch_id}-{pending['student_id']}"):
         qid = item["question_id"]
         with st.container(border=True):
             reason = item.get("reason") or "low transcription confidence"
-            head = f"<b>{escape(qid)}</b> "
+            head = f'<span class="gw-qid">{escape(qid)}</span>'
             if is_marks:
                 head += styles.pill(f"{item['awarded']:g}/{item['max_marks']:g} marks", "violet")
             else:
                 head += styles.pill(f"confidence {item.get('confidence') or 0:.2f}", "amber")
-            head += styles.pill(reason[:90], "amber")
+            head += styles.pill(reason[:90], "amber", dot=True)
             st.html(
-                f"<div>{head}</div><div class='gw-muted' style='margin-top:4px'>{escape(item['question_text'])}</div>"
+                f"<div class='gw-qhead'>{head}</div>"
+                f"<div class='gw-muted' style='margin-top:8px'>{escape(item['question_text'])}</div>"
             )
 
             left, right = st.columns(2, gap="large")
             with left:
-                st.markdown("**✍️ What the student wrote**")
+                styles.html(f'<div class="gw-label">{styles.icon("draw")}What the student wrote</div>')
                 st.html(f'<div class="gw-answer">{escape(item["answer_text"]) or "<i>(blank)</i>"}</div>')
                 if item.get("illegible_spans"):
                     st.caption("Couldn't read: " + ", ".join(item["illegible_spans"]))
             with right:
                 if is_marks:
-                    st.markdown("**🧮 The grader's reasoning**")
+                    styles.html(f'<div class="gw-label">{styles.icon("psychology")}The grader&#39;s reasoning</div>')
                     cards = []
                     for c in item["criteria"]:
                         marks = f"{c['awarded']:g}/{c['max_marks']:g}" if c.get("max_marks") else f"{c['awarded']:g}"
                         evidence = "".join(styles.pill(e[:70], "cyan") for e in c.get("evidence", []))
                         cards.append(
                             f'<div class="gw-crit"><div class="top"><span>{escape(c["criterion_id"])}</span>'
-                            f"<span>{marks}</span></div><div class='gw-muted'>{escape(c['description'])}</div>"
+                            f"<span class='m'>{marks}</span></div>"
+                            f"<div class='gw-muted'>{escape(c['description'])}</div>"
                             f'<div class="why">{escape(c["justification"])}</div><div>{evidence}</div></div>'
                         )
                     st.html("".join(cards) or "<div class='gw-muted'>No criterion breakdown.</div>")
                     if item.get("feedback"):
                         st.caption(f"Feedback to the student: {item['feedback']}")
                 else:
-                    st.markdown("**🔎 Correct the transcription** (type exactly what the student wrote)")
+                    styles.html(
+                        f'<div class="gw-label">{styles.icon("edit")}'
+                        "Correct the transcription: type exactly what the student wrote</div>"
+                    )
 
             if is_marks:
                 value = st.number_input(
@@ -126,13 +136,13 @@ with st.form(f"review-{batch_id}-{pending['student_id']}"):
                 if text != item["answer_text"]:
                     corrections[qid] = text
 
-    approve = st.form_submit_button("✅ Approve and continue", type="primary")
+    approve = st.form_submit_button("Approve and continue", type="primary", icon=":material/check:")
 
 if approve:
     body = {"student_id": pending["student_id"], "overrides": overrides, "corrections": corrections, "approved": True}
     with friendly_errors():
         client.post(f"/batches/{batch_id}/review", json_body=body)
     changed = len(overrides) + len(corrections)
-    st.toast(f"Approved {pending['student_id']} with {changed} change(s).", icon="✅")
+    st.toast(f"Approved {pending['student_id']} with {changed} change(s).", icon=":material/check_circle:")
     st.session_state["resumed"] = batch_id
     st.rerun()

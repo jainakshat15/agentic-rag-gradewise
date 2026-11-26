@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import statistics
 from collections.abc import Iterable, Sequence
@@ -33,7 +34,9 @@ from gradewise.schemas.answers import TranscribedAnswer
 from gradewise.schemas.exam import Question
 from gradewise.schemas.grading import CriterionResult, GradeResult
 
-DEFAULT_REVIEW_THRESHOLD = 0.7  # 💡 below this (transcription or grader confidence), a human checks the mark
+# 💡 below this (transcription or grader confidence), a human checks the mark.
+#    A stricter teacher can raise it with REVIEW_THRESHOLD in .env (e.g. 0.9 sends more answers to review).
+DEFAULT_REVIEW_THRESHOLD = min(max(float(os.environ.get("REVIEW_THRESHOLD") or 0.7), 0.0), 1.0)
 MAX_MODEL_CALLS = 8  # 💡 a few retrievals + the final answer; more than this is a loop, not diligence
 
 # ── 🛡️ Prompt-injection heuristics ─────────────────────────────────────────

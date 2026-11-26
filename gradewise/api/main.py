@@ -105,6 +105,11 @@ class NotWaitingError(GradeWiseError):
     help_ref = "week6/project/README.md"
 
 
+class WrongStudentError(NotWaitingError):
+    title = "That review is for another student"
+    cause = "Someone may have reviewed this student already, or the page is out of date."
+
+
 class BadUploadError(GradeWiseError):
     title = "That upload can't be used"
     cause = "A required file is missing, or a file isn't really a PDF."
@@ -704,7 +709,7 @@ def review_batch(request: Request, batch_id: str, decision: ReviewDecision) -> B
     if job.status != "paused" or not pending:
         raise NotWaitingError(f"Batch {batch_id!r} is {job.status}, not waiting for a review.")
     if decision.student_id and decision.student_id != pending["student_id"]:
-        raise NotWaitingError(
+        raise WrongStudentError(
             f"The pending review is for {pending['student_id']}, not {decision.student_id}.",
             fix="Reload the review queue: someone may have reviewed this student already.",
         )

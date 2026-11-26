@@ -85,10 +85,6 @@ def get_bytes(path: str, **params: Any) -> bytes:
     return request("GET", path, params={k: v for k, v in params.items() if v is not None}).content
 
 
-def get_text(path: str, **params: Any) -> str:
-    return request("GET", path, params={k: v for k, v in params.items() if v is not None}).text
-
-
 def post(path: str, *, json_body: dict | None = None, data: dict | None = None, files: list | None = None) -> Any:
     form = {k: (str(v).lower() if isinstance(v, bool) else str(v)) for k, v in (data or {}).items() if v is not None}
     if json_body is not None:
