@@ -26,6 +26,6 @@ The companion repo for the Udemy course **"Agentic RAG with LangChain & LangGrap
 uv sync                          # install / update the environment
 uv run setup/diagnostics.py      # check the machine is ready
 uv run python -m gradewise info  # show current settings
-uv run pytest                    # run the tests
-uv run jupyter lab               # notebooks in the browser
+uv run python -m pytest          # run the tests
+uv run python -m jupyter lab     # notebooks in the browser
 ```
